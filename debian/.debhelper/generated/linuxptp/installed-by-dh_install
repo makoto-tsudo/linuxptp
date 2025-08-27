@@ -1,0 +1,5 @@
+./debian/tmp/dh-exec.aqWx8Sip/etc/linuxptp/ptp4l.conf
+./debian/timemaster.conf
+./debian/usr.sbin.ptp4l
+./debian/usr.sbin.timemaster
+./debian/usr.sbin.phc2sys

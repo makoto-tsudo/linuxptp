@@ -1,0 +1,44 @@
+
+# vim:syntax=apparmor
+# Last Modified: Sun Sep 05 16:48:05 2021
+
+abi <abi/4.0>,
+include <tunables/global>
+
+profile phc2sys /usr/sbin/phc2sys {
+  include <abstractions/base>
+
+  # Needed phc2sys capabilities
+  capability dac_read_search,
+  capability dac_override,
+  capability sys_time,
+  capability sys_module,
+  capability net_admin,
+
+  # Allow dgram type for all net domains
+  network dgram,
+
+  # The phc2sys application it's own
+  /{usr/,}sbin/phc2sys mr,
+
+  # phc2sys runtime data
+  @{run}/phc2sys.[0-9]* rw,
+
+  # To be able to comunicate with ptp4l
+  @{run}/ptp4lro rw,
+
+  # Needed signals in case of being executed by other application
+  signal (receive) set=(term),
+
+  # Needed when being executed by timemaster
+  @{run}/timemaster/ptp4l.[0-9]*.socket rw,
+
+  # PTP devices
+  /dev/ptp[0-9]* rw,
+
+  # PPS devices
+  /dev/pps[0-9]* r,
+
+  # Site-specific additions and overrides. See local/README for details.
+  include if exists <local/usr.sbin.ptp4l>
+}

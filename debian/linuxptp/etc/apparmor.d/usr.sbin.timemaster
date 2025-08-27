@@ -1,0 +1,47 @@
+
+# vim:syntax=apparmor
+# Last Modified: Mon Sep 15 14:48:05 2024
+
+abi <abi/4.0>,
+include <tunables/global>
+
+profile timemaster /usr/sbin/timemaster {
+  include <abstractions/base>
+  include <abstractions/nameservice>
+
+  # To be able to kill child processes
+  capability kill,
+
+  # To be able to send the term signal
+  signal (send) set=(term),
+
+  # Runtime config files for timemaster
+  @{run}/timemaster/*.conf rw,
+  @{run}/timemaster/ rwk,
+
+  ## system files access
+
+  # RPi4 and RPi5 specific
+  @{sys}/devices/platform/axi/[0-9a-f]*.pcie/[0-9a-f]*.ethernet/net/*/ptp[0-9]*/ r,
+  @{sys}/devices/platform/axi/[0-9a-f]*.pcie/[0-9a-f]*.ethernet/net/*/ptp[0-9]*/n_vclocks rw,
+
+  # Generic arch's
+  @{sys}/ptp[0-9]+/ptp[0-9]* rw,
+  @{sys}/ptp[0-9]+/n_vclocks rw,
+  @{sys}/net/*/ptp[0-9]*/n_vclocks rw,
+
+  # Default location for config files
+  @{etc_ro}/linuxptp/** r,
+  @{etc_ro}/chrony/** r,
+  @{etc_ro}/ntpsec/** r,
+
+  # Backend applications
+  # Px = exec to apparmor profile that matches executable name, with environment variable scrubbing
+  /usr/sbin/chronyd Px,
+  /usr/sbin/ntpd Px,
+  /usr/sbin/ptp4l Px,
+  /usr/sbin/phc2sys Px,
+
+  # Site-specific additions and overrides. See local/README for details.
+  include if exists <local/usr.sbin.timemaster>
+}

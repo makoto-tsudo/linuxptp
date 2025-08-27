@@ -1,0 +1,5 @@
+/etc/apparmor.d/usr.sbin.phc2sys
+/etc/apparmor.d/usr.sbin.ptp4l
+/etc/apparmor.d/usr.sbin.timemaster
+/etc/linuxptp/ptp4l.conf
+/etc/linuxptp/timemaster.conf

@@ -1,0 +1,64 @@
+# vim:syntax=apparmor
+# Last Modified: Sun Sep 05 16:48:05 2021
+
+abi <abi/4.0>,
+include <tunables/global>
+
+profile ptp4l /usr/sbin/ptp4l {
+  include <abstractions/base>
+
+  # The ptp4l application it's own
+  /{usr/,}sbin/ptp4l mr,
+
+  # Needed signals in case of being executed by other application
+  signal (receive) set=(term),
+
+  # Needed capabilities
+  capability net_admin,
+  capability sys_module,
+  capability net_bind_service,
+  capability net_raw,
+
+  # Needed Network domains
+  network netlink,
+  network packet,
+  network inet,
+  network inet6,
+  network unix,
+  network unspec,
+
+  # Needed to define mac address for
+  # a network interface
+  /sys/class/net/*/address r,
+
+  # ptp devices
+  /dev/ptp[0-9]* rw,
+
+  # serial devices
+  /dev/ttyS[0-9]* rw,
+  /dev/ttyACM[0-9]* rw,
+
+  # Needed for ipc and runtime status
+  @{run}/cmlds_client rw,
+  @{run}/cmlds_server rw,
+  @{run}/refclock.ptp.sock rw,
+  @{run}/run/ptp4l rw,
+  @{run}/ptp4lro rw,
+  @{run}/ptp4l rw,
+  @{run}/ptp4lro rw,
+  @{run}/phc2sys.[0-9]+ r,
+
+  # When being runned by timemaster
+  @{run}/timemaster/chrony.SOCK* rw,
+  @{run}/timemaster/ptp4l.*.conf r,
+  @{run}/timemaster/ptp4l.*.socket rw,
+  @{run}/timemaster/ptp4lro.*.socket rw,
+  @{run}/phc2sys.* rw,
+
+  # ptp4l config files
+  @{etc_ro}/linuxptp/** r,
+
+  # Site-specific additions and overrides. See local/README for details.
+  include if exists <local/usr.sbin.ptp4l>
+}
+

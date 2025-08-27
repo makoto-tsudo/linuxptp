@@ -1,0 +1,6 @@
+#!/usr/bin/dh-exec
+configs/default.cfg => /etc/linuxptp/ptp4l.conf
+debian/timemaster.conf /etc/linuxptp/
+debian/usr.sbin.ptp4l etc/apparmor.d
+debian/usr.sbin.timemaster etc/apparmor.d
+debian/usr.sbin.phc2sys etc/apparmor.d
